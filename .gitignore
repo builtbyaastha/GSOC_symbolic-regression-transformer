@@ -1,0 +1,7 @@
+model.pth
+*.pkl
+__pycache__/
+
+Data/
+*.pkl
+model.pth
