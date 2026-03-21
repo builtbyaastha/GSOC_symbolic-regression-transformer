@@ -19,7 +19,7 @@ I used a small subset of the AI-Feynman dataset. Each sample contains:
 I extracted and stored these in a clean format so they can be used later for training.
 
 
-### 2. Tokenization (important part)
+### 2. Tokenization 
 
 Instead of treating equations as plain text, I used **SymPy** to parse them.
 
