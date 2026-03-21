@@ -4,7 +4,6 @@ This project is an attempt to explore whether transformer models can learn the s
 
 Instead of directly solving symbolic regression, the idea here is to use a transformer as a **candidate generator** that produces possible expressions, which can later be refined using other methods.
 
----
 
 ## What I did
 
@@ -19,7 +18,6 @@ I used a small subset of the AI-Feynman dataset. Each sample contains:
 
 I extracted and stored these in a clean format so they can be used later for training.
 
----
 
 ### 2. Tokenization (important part)
 
@@ -35,7 +33,6 @@ This helps the model focus on structure instead of memorizing numbers.
 
 Finally, I built a vocabulary and encoded everything into integer sequences.
 
----
 
 ### 3. Transformer Training
 
@@ -47,7 +44,6 @@ Because of that, the model could see future tokens during training, which comple
 
 After fixing the mask, the model started learning actual structure instead of collapsing.
 
----
 
 ### 4. Generation
 
@@ -57,7 +53,6 @@ To generate expressions, I used:
 
 This helped improve diversity, because greedy decoding was giving almost identical outputs.
 
----
 
 ### 5. Evaluation
 
@@ -65,7 +60,6 @@ Since the model outputs prefix tokens, converting them back into valid mathemati
 
 So instead of focusing on numerical accuracy, I checked whether the generated expressions are **structurally valid**.
 
----
 
 ## Results
 
@@ -80,7 +74,6 @@ These are not perfect, but they show that the model has learned:
 - how variables interact  
 - basic structure of symbolic expressions  
 
----
 
 ## What I learned
 
@@ -90,7 +83,6 @@ For example, missing the causal mask completely broke the model, and fixing it m
 
 Also, with a small dataset, the model tends to repeat patterns, so decoding strategies become very important.
 
----
 
 ## How this connects to the project idea
 
@@ -100,7 +92,6 @@ In a complete system, the transformer would act as a **proposal generator**, and
 
 So this is more like the first step in a hybrid symbolic regression pipeline.
 
----
 
 ## Tech stack
 
@@ -109,13 +100,11 @@ So this is more like the first step in a hybrid symbolic regression pipeline.
 - SymPy  
 - NumPy  
 
----
 
 ## Notes
 
 The dataset used here is small, so the model is limited. The goal was not perfect equations, but to show that transformers can learn symbolic structure.
 
----
 
 ## Author
 
