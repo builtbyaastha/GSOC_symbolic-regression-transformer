@@ -1,93 +1,123 @@
 # Symbolic Regression using Transformers
 
-## Overview
+This project is an attempt to explore whether transformer models can learn the structure of mathematical expressions and generate symbolic equations.
 
-In this project, I tried to solve a symbolic regression problem using transformers. The idea is simple we are given some numerical data points, can a model figure out the mathematical equation behind it?
-
-Instead of using traditional methods like genetic programming, I approached this as a sequence generation problem. The model takes input-output data points and tries to generate the corresponding equation token by token.
-
-I used the Feynman dataset, which contains a collection of physics equations along with sampled data.
+Instead of directly solving symbolic regression, the idea here is to use a transformer as a **candidate generator** that produces possible expressions, which can later be refined using other methods.
 
 ---
 
-## What I Did
+## What I did
 
-First, I processed the dataset by taking input-output pairs `(X, y)` for each equation. Since equations can have multiple variables, I simplified things by using only one variable to keep the setup consistent.
+I built a full pipeline starting from the dataset to final expression generation.
 
-Then, I converted equations into tokens using prefix notation. This allowed me to treat equations like sequences (similar to language modeling). I also created a vocabulary of operators, variables, and constants, and padded sequences to make them the same length.
+### 1. Dataset Preprocessing
 
----
+I used a small subset of the AI-Feynman dataset. Each sample contains:
+- input values (X)
+- output values (y)
+- the actual symbolic equation
 
-## Model
-
-I built a simple transformer-based model using PyTorch.
-
-* Numerical data `(X, y)` is flattened and passed through a linear layer
-* Tokens are embedded using an embedding layer
-* Both are combined and passed through a transformer encoder
-* The model predicts the next token at each step
-
-It’s not a very complex model, but enough to test the idea.
+I extracted and stored these in a clean format so they can be used later for training.
 
 ---
 
-## Training
+### 2. Tokenization (important part)
 
-I trained the model using cross-entropy loss while ignoring `<PAD>` tokens. During training, I used teacher forcing, meaning the model sees the correct previous tokens while learning.
+Instead of treating equations as plain text, I used **SymPy** to parse them.
 
-The training loss decreased steadily, which shows that the model was able to learn something from the data.
+Then I converted each expression into **prefix notation**, because it preserves structure better than normal infix expressions.
 
----
+I also normalized:
+- constants → `CONST_1`, `CONST_2`, ...
+- variables → `VAR_x`, `VAR_y`, ...
 
-## Evaluation
+This helps the model focus on structure instead of memorizing numbers.
 
-For evaluation, I generated equations token by token using the trained model.
-
-I measured performance using token-level accuracy. On individual samples, accuracy sometimes reached around **0.3–0.4**, but on average across multiple samples, it was around **0.08–0.15**.
-
----
-
-## Observations
-
-Even though the accuracy looks low, the model is not just guessing randomly.
-
-It is able to generate valid tokens like variables, operators (`+`, `*`, `exp`, `sin`, etc.), and follow some structural patterns. The main issue is that token-level accuracy is very strict — even a small mistake makes the whole sequence count as incorrect.
-
+Finally, I built a vocabulary and encoded everything into integer sequences.
 
 ---
 
-## Limitations
+### 3. Transformer Training
 
-* Small dataset size
-* Simplified model
-* Greedy decoding (no advanced search)
-* No constraints on valid mathematical expressions
-* Token accuracy does not reflect actual mathematical correctness
+I trained a basic encoder-decoder transformer using PyTorch.
 
----
+Initially, the model was just repeating the same token again and again. After debugging, I realized that I had missed **causal masking** in the decoder.
 
-## Future Improvements
+Because of that, the model could see future tokens during training, which completely broke learning.
 
-If I had more time, I would:
-
-* Use a larger or synthetic dataset
-* Try beam search instead of greedy decoding
-* Add constraints to ensure valid equations
-* Combine this with genetic programming (hybrid approach)
-* Evaluate using numerical error instead of just token matching
+After fixing the mask, the model started learning actual structure instead of collapsing.
 
 ---
 
-## Tech Used
+### 4. Generation
 
-Python, PyTorch, NumPy, SymPy
+To generate expressions, I used:
+- beam search  
+- temperature-based sampling  
+
+This helped improve diversity, because greedy decoding was giving almost identical outputs.
+
+---
+
+### 5. Evaluation
+
+Since the model outputs prefix tokens, converting them back into valid mathematical expressions is not straightforward.
+
+So instead of focusing on numerical accuracy, I checked whether the generated expressions are **structurally valid**.
 
 ---
 
-## Final Thoughts
+## Results
 
-This project was mainly about exploring whether transformers can be used for symbolic regression. While the results are not perfect, the model does learn meaningful patterns and shows that this approach has potential.
+Some examples of generated expressions:
 
-With better data and improvements, this could be pushed much further.
+- add(VAR_omega_0, sub(VAR_x2, VAR_y2))  
+- add(VAR_u, VAR_v, sqrt(sub(VAR_gamma)))  
+- add(VAR_u, VAR_v, sqrt(sub(CONST_1)))  
+
+These are not perfect, but they show that the model has learned:
+- how operators combine  
+- how variables interact  
+- basic structure of symbolic expressions  
 
 ---
+
+## What I learned
+
+One important thing I realized is that small implementation details matter a lot.
+
+For example, missing the causal mask completely broke the model, and fixing it made a huge difference.
+
+Also, with a small dataset, the model tends to repeat patterns, so decoding strategies become very important.
+
+---
+
+## How this connects to the project idea
+
+In a complete system, the transformer would act as a **proposal generator**, and the generated expressions can be refined using:
+- genetic programming  
+- optimization methods  
+
+So this is more like the first step in a hybrid symbolic regression pipeline.
+
+---
+
+## Tech stack
+
+- Python  
+- PyTorch  
+- SymPy  
+- NumPy  
+
+---
+
+## Notes
+
+The dataset used here is small, so the model is limited. The goal was not perfect equations, but to show that transformers can learn symbolic structure.
+
+---
+
+## Author
+
+Aastha Sinha  
+NSUT
